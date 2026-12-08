@@ -23,7 +23,13 @@ const pool = mysql.createPool({
     connectionLimit: 10,
     queueLimit: 0
 });
-
+// TiDB enforces ONLY_FULL_GROUP_BY, which the local MySQL setup does not.
+// Remove it for every new connection so existing GROUP BY queries keep working.
+pool.pool.on("connection", (connection) => {
+    connection.query(
+        "SET SESSION sql_mode = REPLACE(@@sql_mode, 'ONLY_FULL_GROUP_BY', '')"
+    );
+});
 async function testDatabase() {
     let connection;
 
