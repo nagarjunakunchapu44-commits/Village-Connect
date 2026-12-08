@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const mysql = require("mysql2/promise");
@@ -15,6 +14,11 @@ const pool = mysql.createPool({
     user: dbUser,
     password: dbPassword,
     database: dbName,
+    // Cloud databases such as TiDB Cloud require an encrypted connection.
+    // Set DB_SSL=true in the hosting environment to turn this on.
+    ssl: process.env.DB_SSL === "true"
+        ? { minVersion: "TLSv1.2", rejectUnauthorized: true }
+        : undefined,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
